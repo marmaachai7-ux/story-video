@@ -1,0 +1,40 @@
+
+name: Create MP4 Video
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'story-remotion.zip'
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Prepare ZIP Project
+        run: |
+          python -c "import zipfile; zipfile.ZipFile('story-remotion.zip').extractall('.')"
+
+      - name: Install Dependencies
+        working-directory: story
+        run: npm install
+
+      - name: Render MP4 Video
+        working-directory: story
+        run: npx remotion render src/index.ts Story out/story.mp4
+
+      - name: Upload MP4 Video
+        uses: actions/upload-artifact@v4
+        with:
+          name: story-mp4-video
+          path: story/out/story.mp4
+          retention-days: 7
